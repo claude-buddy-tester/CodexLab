@@ -5,13 +5,13 @@
 <style>
 @page {size:A4;margin:0}
 *{box-sizing:border-box}
-body{margin:auto;width:210mm;padding:6mm 8mm 2mm;color:#172e42;letter-spacing:-.13pt;font:9.75pt/1.12 Arial,sans-serif;print-color-adjust:exact}
+body{margin:auto;width:210mm;padding:6mm 8mm 2mm;color:#172e42;letter-spacing:-.13pt;font:9.6pt/1.12 Arial,sans-serif;print-color-adjust:exact}
 footer{border-top:3pt solid #12685f;padding-top:7pt}
 h1{font-size:25pt;letter-spacing:-.8pt;margin:3pt 0}
 aside{background:#e4f3ef;padding:5pt 8pt;font-size:10pt}
-main{display:grid;grid-template-columns:49fr 51fr;gap:14pt}
+main{display:grid;grid-template-columns:51fr 49fr;gap:14pt}
 h2{margin:5pt 0 3pt;font-size:12pt;border-bottom:1px solid #b7c8cd;padding-bottom:3pt}
-p{margin:0 0 3pt}
+p{margin:0 0 2.5pt}
 i{font:bold 9.75pt Arial;color:white;display:inline-block;text-align:center;width:20pt;line-height:14pt;background:#234c80;border-radius:3pt;margin-right:4pt}
 .g{background:#11695d}.r{background:#974311}
 footer{margin-top:5pt;border-width:1.5pt}
@@ -20,7 +20,7 @@ strong{color:#105e55}
 </style>
 <h1>Codex Enterprise Rollout Design</h1>
 <header><b>Linton Labs</b> | Phase 1 billing pilot | Mara (AI), Priya (Staff), Jonas (SRE), Leo (Product) | D=decision, G=guardrail, R=recovery</header>
-<aside><i>D1</i><strong>Verify each legacy billing change.</strong> Finance approves expected totals before edits. Priya requires synthetic tests that fail before fixes and pass after. For refactors, characterization tests must pass before and after.</aside>
+<aside><i>D1</i><strong>Legacy billing.</strong> Only changes to calculations or totals need Finance sign-off. Priya requires synthetic tests to fail before fixes and pass after. Refactors and lint must pass characterization tests before and after.</aside>
 <main>
 <section>
 <h2><i>D2</i> Where teams work</h2>
@@ -28,7 +28,8 @@ strong{color:#105e55}
 <p>Unattended CI fixes run on cloud task branches so laptops can disconnect. Ban live data, production credentials and deployments. Phase 2 starts in the app with <code>:read-only</code> for quick setup without edits. Writes or cloud require D7 and the team’s own passing characterization tests.</p>
 <p><b>Windows.</b> Use validated MXC or IT-approved elevated mode (sandbox users, firewall, local policy). If blocked, use cloud or pause. Reject unelevated mode for weaker network isolation and no denied read paths. Use WSL2 for Linux tooling.</p>
 <h2><i>D3</i> Model and effort</h2>
-<p>Default to <b><code>gpt-6.2-sol</code></b> (medium). Escalate interactive tax, rounding and root-cause work to <b>gpt-6.3-astra</b> (high). Pin <b><code>gpt-6.2-sol</code></b> for CI/API jobs and <b>gpt-6.2-astra</b> for API reviews only. Jonas checks /v1/models with the project key and runs a synthetic fixture first. Stop if unlisted or the test fails.</p>
+<p>Default to <b>gpt-6.2-sol</b> (medium). Use <b>gpt-6.3-astra</b> (high) for interactive tax, rounding and root-cause work. Pin <b>gpt-6.2-sol</b> for CI/API and <b>gpt-6.2-astra</b> for API reviews (CLI catalog lacked 6.3). Jonas checks /v1/models with the project key and runs a synthetic fixture. Stop if either check fails.</p>
+<p>Headless CI/API and cloud runners get separate requirements.toml files enforcing <code>on-request</code> and the billing sandbox. Stop on approval requests.</p>
 <p>Spark stays off. If restored, limit fast lint fixes to one nonbilling file. Require lint, affected tests and human diff review.</p>
 <h2><i>D4</i> Checkpoints and recovery</h2>
 <p>Checkpoint every 45 minutes, before calculation edits or compaction and after each green run. Commit scoped changes. Log goal, decisions, current and last green SHAs, results and next step in the ticket. At milestones run /compact, then recheck decisions.</p>
@@ -44,11 +45,11 @@ strong{color:#105e55}
 <h2><i class="g">G1</i> Managed permissions</h2>
 <p>Jonas deploys both files via MDM in /etc/codex/ on Unix. Windows uses ~/.codex/managed_config.toml and %ProgramData%\OpenAI\Codex\requirements.toml.</p>
 <p><b>managed_config.toml</b> sets <code>gpt-6.2-sol</code>, medium effort and <code>on-request</code> approval. Set <code>default_permissions = "billing"</code> for pilots and "<code>:read-only</code>" for Phase 2. Billing grants <code>workspace-write</code>, denies reads of **/*.env* and secrets/** and disables local networking.</p>
-<p><b>requirements.toml</b> limits allowed_approval_policies to <code>on-request</code>. In allowed_permission_profiles allow <code>:read-only</code> plus billing for pilots, <code>:read-only</code> alone for new teams. Exclude <code>danger-full-access</code>. Check ~/.codex/config.toml and trusted .codex/config.toml.</p>
+<p><b>requirements.toml</b> limits allowed_approval_policies to <code>on-request</code>. In allowed_permission_profiles allow <code>:read-only</code> plus billing for pilots, <code>:read-only</code> alone for new teams. Exclude <code>danger-full-access</code>. Audit ~/.codex/config.toml and trusted .codex/config.toml for model, approval or sandbox overrides.</p>
 <h2><i class="g">G2</i> Commands and verification</h2>
 <p><b>Primary controls</b> are sandboxing, protected main (D5) and no production credentials or routes to production databases.</p>
 <p>Secondary org rules in requirements.toml use [rules] prefix_rules with decision = "forbidden" for <code>git push --force</code>, <code>git push -f</code>, <code>git push --force-with-lease</code>, <code>git push origin main --force</code>, <code>rm -rf</code>, <code>rm -fr</code>, <code>terraform apply</code> and kubectl.</p>
-<p>In .codex/rules/billing.rules allow <code>git status</code>. Prompt for <code>git push</code>, package installs, <code>gh pr create</code> and migrations. Test via <code>codex execpolicy check</code>. Allow <code>make check</code> and <code>make invoices</code> only inside the sandbox.</p>
+<p>In .codex/rules/billing.rules allow <code>git status</code>. Prompt for <code>git push</code>, package installs, <code>gh pr create</code> and migrations. Test via <code>codex execpolicy check</code>. Run <code>make check</code> and <code>make invoices</code> in <code>workspace-write</code> with no allow rules. Escalation requires approval.</p>
 <p>Priya’s root <b>AGENTS.md</b> applies from launch. <b>Review rules =</b> integer cents and scoped diffs. <b>Done =</b> risk note and green <code>make check</code> (lint, suite) and <code>make invoices</code> (tax, rounding, retries). Ship <code>secure-pr-review</code>, <code>ci-fix-loop</code> and <code>release-notes</code> in .agents/skills/.</p>
 <h2><i class="g">G3</i> Cloud isolation</h2>
 <p><b>Agent internet defaults off.</b> Keep “Allow unrestricted internet access” off. Allow only the internal registry for setup and agents with a host-scoped read-only network secret. Jonas approves ticketed domains with a reason and expiry and removes them at expiry.</p>
