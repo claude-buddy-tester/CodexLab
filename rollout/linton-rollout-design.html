@@ -5,34 +5,35 @@
 <style>
 @page {size:A4;margin:0}
 *{box-sizing:border-box}
-body{margin:auto;width:210mm;padding:6mm 8mm 2mm;color:#172e42;font:9.75pt/1.14 Arial,sans-serif;print-color-adjust:exact}
+body{margin:auto;width:210mm;padding:6mm 8mm 2mm;color:#172e42;letter-spacing:-.1pt;font:9.75pt/1.14 Arial,sans-serif;print-color-adjust:exact}
 footer{border-top:3pt solid #12685f;padding-top:7pt}
-h1{font-size:25pt;letter-spacing:-.8pt;margin:7pt 0}
+h1{font-size:25pt;letter-spacing:-.8pt;margin:5pt 0}
 aside{background:#e4f3ef;padding:7pt 10pt;font-size:10.5pt}
-main{display:grid;grid-template-columns:51fr 49fr;gap:16pt}
-h2{margin:8pt 0 4pt;font-size:12pt;border-bottom:1px solid #b7c8cd;padding-bottom:3pt}
+main{display:grid;grid-template-columns:51fr 49fr;gap:14pt}
+h2{margin:6pt 0 3pt;font-size:12pt;border-bottom:1px solid #b7c8cd;padding-bottom:3pt}
 p{margin:0 0 4pt}
 i{font:bold 9.75pt Arial;color:white;display:inline-block;text-align:center;width:20pt;line-height:14pt;background:#234c80;border-radius:3pt;margin-right:4pt}
 .g{background:#11695d}.r{background:#974311}
-footer{margin-top:8pt;border-width:1.5pt}
+footer{margin-top:5pt;border-width:1.5pt}
+b{white-space:nowrap}
 strong{color:#105e55}
 </style>
 <h1>Codex Enterprise Rollout Design</h1>
-<aside><i>D1</i><strong>Start with legacy billing.</strong> Limit work to analysis and synthetic tests until Priya reproduces an invoice error and Finance approves expected totals. The regression test must fail before the fix and pass after it.</aside>
+<aside><i>D1</i><strong>Verify each billing calculation.</strong> Before each calculation edit, Finance must approve expected totals for the affected behavior and Priya must show a failing synthetic test. Require it to pass after the fix.</aside>
 <main>
 <section>
 <h2><i>D2</i> Where teams work</h2>
-<p>Billing uses the app for parallel work and the IDE extension for pairing. SRE scripts checks via CLI. Local writes require a task branch and worktree. Reads need neither.</p>
-<p>Unattended CI repairs require billing cloud and a task branch. Ban live data, production credentials and deployments.</p>
+<p>Billing uses the app for parallel worktrees and the IDE extension for inline review. SRE scripts checks via CLI. Local writes require a branch and worktree per task. Reads need neither.</p>
+<p>Run unattended CI fixes in the cloud on task branches so laptops can disconnect. Ban live data, production credentials and deployments. Phase 2 starts in the app with :read-only and the same bundle.</p>
 <p><b>Windows.</b> Use validated MXC or IT-approved elevated mode with sandbox users, firewall and local policy. If blocked, use approved cloud or pause. Exclude unelevated mode due to weaker network isolation and no denied read paths. Use WSL2 for Linux tooling.</p>
 <h2><i>D3</i> Model and effort</h2>
-<p>Default to <b>gpt-6.2-sol</b> (medium). Use <b>gpt-6.3-astra</b> (high) for tax, rounding and root-cause analysis. For API jobs, Jonas checks /v1/models with the CI key and runs a synthetic fixture before pinning the model. Stop if unavailable or the test fails.</p>
+<p>Default to <b>gpt-6.2-sol</b> (medium). Escalate interactive tax, rounding and root-cause work to <b>gpt-6.3-astra</b> (high). Pin <b>gpt-6.2-sol</b> for CI/API jobs and <b>gpt-6.2-astra</b> for API reviews only. Jonas checks /v1/models with the project key and runs a synthetic fixture first. Stop if unlisted or the test fails.</p>
 <p>Spark stays off. If restored, limit fast lint fixes to one nonbilling file. Require lint, affected tests and human diff review.</p>
 <h2><i>D4</i> Checkpoints and recovery</h2>
-<p>Commit scoped edits every 45 minutes and before compaction. Log the goal, decisions, current and last green SHAs, results and next step in the ticket. Use /compact at milestones, then recheck decisions.</p>
-<p><i class="r">R1</i><b>Failed attempt.</b> Preserve the failed tree and record why it failed in the ticket. Retry from the last green SHA in a fresh worktree or rebuilt VM. After two failures, hand Priya the repro.</p>
-<p><i class="r">R2</i><b>Drift.</b> At each checkpoint, stop for out-of-scope edits, reuse of a rejected approach or an AGENTS.md violation. Run git status and git diff against the previous checkpoint. Revert out-of-scope edits or move them to a separate task. Restate scope before continuing.</p>
-<p><i class="r">R3</i><b>Switching surfaces (app, IDE, CLI, cloud).</b> Commit and push the task branch, update the ticket and confirm git status is clean. Cloud sees only pushed commits. Untracked files stay behind. On the target, check out the branch, reload AGENTS.md and run <b>make check</b> before continuing. Sandbox settings, secrets and dependencies may differ.</p>
+<p>Checkpoint every 45 minutes, before calculation edits or compaction and after each green run. Commit scoped changes. Log goal, decisions, current and last green SHAs, results and next step in the ticket. At milestones run /compact, then recheck decisions.</p>
+<p><i class="r">R1</i><b>Failed attempt.</b> Keep the failed tree. Log the cause in the ticket. Retry from the last green SHA in a fresh worktree or rebuilt VM. After two failures send Priya the repro.</p>
+<p><i class="r">R2</i><b>Drift.</b> At each checkpoint stop for unrelated edits, repeated rejected approaches or AGENTS.md violations. Run git status and git diff against the prior checkpoint. Revert unrelated edits or split them into a new task. Restate scope before resuming.</p>
+<p><i class="r">R3</i><b>Switching surfaces (app, IDE, CLI, cloud).</b> Commit and push the task branch, update the ticket and confirm git status is clean. Cloud sees only pushed commits, excluding untracked files. On the target, check out the branch, reload AGENTS.md and run <b>make check</b> before continuing. Sandbox settings, secrets and dependencies may differ.</p>
 <p><i class="r">R4</i><b>Restarting a thread.</b> If context runs low or compaction loses decisions, start a new thread with the ticket, branch and last green SHA. Keep the old thread as the record.</p>
 <h2><i>D5</i> Review and delegation</h2>
 <p>Start with GitHub <b>@codex review</b>. Priya enables automatic review once owners rate 15 of 20 reviews useful. Protect main and require CODEOWNERS approval. Only humans merge.</p>
@@ -40,8 +41,8 @@ strong{color:#105e55}
 </section>
 <section>
 <h2><i class="g">G1</i> Managed permissions</h2>
-<p>Jonas deploys <b>managed_config.toml</b> and <b>requirements.toml</b> via MDM to /etc/codex/ or %ProgramData%\OpenAI\Codex\. Set managed defaults to workspace-write and on-request. Keep local sandbox networking off.</p>
-<p>In requirements.toml limit allowed_approval_policies to on-request. Pilot devices allow only <b>:read-only</b> and <b>billing</b> in allowed_permission_profiles. Phase 2 starts with :read-only alone. Billing denies reads of **/*.env* and secrets/**. Exclude danger-full-access.</p>
+<p>Jonas deploys both files via MDM under /etc/codex/ on Unix. Windows uses <b>~/.codex/managed_config.toml</b> and %ProgramData%\OpenAI\Codex\requirements.toml. In managed_config.toml default billing to workspace-write and on-request. Keep local sandbox networking off.</p>
+<p>In requirements.toml restrict allowed_approval_policies to on-request. Set allowed_permission_profiles to :read-only plus billing for pilots and :read-only alone for Phase 2. Billing denies reads of **/*.env* and secrets/**. Exclude danger-full-access.</p>
 <p>Check ~/.codex/config.toml and trusted .codex/config.toml for conflicts.</p>
 <h2><i class="g">G2</i> Commands and verification</h2>
 <p><b>Primary controls</b> are the sandbox and protected main (D5). No agent gets production credentials or a network route to production databases.</p>
@@ -54,8 +55,8 @@ strong{color:#105e55}
 <h2><i>D6</i> Access, monitoring and support</h2>
 <p><b>Admins</b> Mara and Jonas assign codex-billing-pilot local and cloud access, codex-ci-maintainers cloud access and codex-phase2 local access first.</p>
 <p><b>Analytics Viewer</b> Leo tracks weekly active users and merged PRs. Only investigators access Compliance API logs (codex_log and agent traces) for weekly audits and incident reviews by task ID.</p>
-<p><b>Support.</b> Jonas checks RBAC, connector scope and environment mapping, then approval rules and sandbox policy. On Windows verify active mode, elevated setup and SSO or API entitlements.</p>
+<p><b>Support.</b> Jonas collects client version, active sandbox mode, sign-in method, redacted error and task ID first. Check RBAC, connector scope, environment mapping, approvals and sandbox policy. On Windows verify elevated setup and SSO or API entitlements.</p>
 </section>
 </main>
-<footer><i>D7</i><strong>Expansion decision &nbsp; / &nbsp; Mara + Leo</strong> &nbsp; Require one full billing cycle, 10 deployed pilot PRs, no new invoice errors in Finance reconciliation and median review time at or below the prior cycle. Otherwise hold. On error, freeze writes. Priya leads a reviewed revert and replays the case.</footer>
+<footer><i>D7</i><strong>Mara and Leo extend the bundle to Phase 2</strong> after a full billing cycle with 10 deployed pilot PRs, no invoice errors that Finance traces to those PRs and median review time no higher than last cycle. Hold if attribution is unclear. For pilot errors, freeze writes. Priya leads a reviewed revert and replays the case.</footer>
 </html>
