@@ -5,11 +5,11 @@
 <style>
 @page {size:A4;margin:0}
 *{box-sizing:border-box}
-body{margin:auto;width:210mm;padding:9mm 11mm 3mm;color:#172e42;font:10pt/1.19 Arial,sans-serif;print-color-adjust:exact}
+body{margin:auto;width:210mm;padding:7mm 9mm 3mm;color:#172e42;font:9.75pt/1.17 Arial,sans-serif;print-color-adjust:exact}
 footer{border-top:3pt solid #12685f;padding-top:7pt}
 h1{font-size:25pt;letter-spacing:-.8pt;margin:7pt 0}
 aside{background:#e4f3ef;padding:7pt 10pt;font-size:10.5pt}
-main{display:grid;grid-template-columns:1fr 1fr;gap:18pt}
+main{display:grid;grid-template-columns:56fr 44fr;gap:16pt}
 h2{margin:8pt 0 4pt;font-size:12pt;border-bottom:1px solid #b7c8cd;padding-bottom:3pt}
 p{margin:0 0 5pt}
 i{font:bold 9.75pt Arial;color:white;display:inline-block;text-align:center;width:20pt;line-height:14pt;background:#234c80;border-radius:3pt;margin-right:4pt}
@@ -29,9 +29,11 @@ strong{color:#105e55}
 <p>Default to <b>gpt-6.2-sol</b> at medium effort. Use <b>gpt-6.3-astra</b> at high effort for tax, rounding and root-cause analysis. For API jobs, Jonas checks /v1/models with the CI key and runs a synthetic fixture before pinning the model. Stop if unavailable or the test fails.</p>
 <p>Keep Spark off. If restored, use it only for fast lint fixes in one nonbilling file. Rerun lint and affected tests, then require human diff review.</p>
 <h2><i>D4</i> Checkpoints and recovery</h2>
-<p>Every 45 minutes and before handoff or /compact, commit scoped edits. Log the goal, decisions, current and last green SHAs, test results and next step in the ticket. Push before handoff. Compact at milestones or when context runs low.</p>
-<p><i class="r">R1</i><b>Drift or restart.</b> After restart or compaction, reload AGENTS.md and the ticket on the saved branch. Diff against the checkpoint. Pause on drift and reconfirm scope.</p>
-<p><i class="r">R2</i><b>Failed run.</b> Preserve the failed tree. Retry from the last green SHA in a fresh worktree or rebuilt VM. After two failures send Priya the repro.</p>
+<p>Use /compact at milestones. Commit scoped edits every 45 minutes and before compaction. Record the goal, decisions, current and last green SHAs, test results and next step in the ticket. Recheck decisions after compaction.</p>
+<p><i class="r">R1</i><b>Failed attempt.</b> Preserve the failed tree and record why it failed in the ticket. Retry from the last green SHA in a fresh worktree or rebuilt VM. After two failures, hand Priya the repro.</p>
+<p><i class="r">R2</i><b>Drift.</b> At each checkpoint, stop for out-of-scope edits, reuse of a rejected approach or an AGENTS.md violation. Run git status and git diff against the previous checkpoint. Revert out-of-scope edits or move them to a separate task. Restate scope before continuing.</p>
+<p><i class="r">R3</i><b>Switching surfaces (app, IDE, CLI, cloud).</b> Commit and push the task branch, update the ticket and confirm git status is clean. Cloud sees only pushed commits. Untracked files stay behind. On the target, check out the branch, reload AGENTS.md and run <b>make check</b> before continuing. Sandbox settings, secrets and dependencies may differ.</p>
+<p><i class="r">R4</i><b>Restarting a thread.</b> If context runs low or compaction loses decisions, start a new thread with the ticket, branch and last green SHA. Keep the old thread as the record.</p>
 <h2><i>D5</i> Review and delegation</h2>
 <p>Start with GitHub <b>@codex review</b>. Priya enables automatic review once owners rate 15 of 20 reviews useful. Protect main and require CODEOWNERS approval. Only humans merge.</p>
 <p>Use internal Slack for sanitized summaries and Linear for synthetic test tickets. Verify the shared billing environment. No incidents, customer data or calculation edits.</p>
