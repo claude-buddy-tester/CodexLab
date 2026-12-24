@@ -5,51 +5,54 @@
 <style>
 @page {size:A4;margin:0}
 *{box-sizing:border-box}
-body{margin:auto;width:210mm;padding:9mm 11mm 3mm;color:#172e42;font:10.5pt/1.23 Arial,sans-serif;print-color-adjust:exact}
+body{margin:auto;width:210mm;padding:9mm 11mm 3mm;color:#172e42;font:10pt/1.19 Arial,sans-serif;print-color-adjust:exact}
 header,footer{border-top:3pt solid #12685f;padding-top:7pt}
-header{display:flex;justify-content:space-between;color:#12685f;font-weight:bold;letter-spacing:1.1pt;font-size:9.5pt}
+header{display:flex;justify-content:space-between;color:#12685f;font-weight:bold;letter-spacing:1.1pt;font-size:9.75pt}
 h1{font-size:25pt;letter-spacing:-.8pt;margin:7pt 0}
-aside{background:#e4f3ef;padding:9pt 11pt;font-size:11pt}
+aside{background:#e4f3ef;padding:7pt 10pt;font-size:10.5pt}
 main{display:grid;grid-template-columns:1fr 1fr;gap:18pt}
-h2{margin:11pt 0 5pt;font-size:13pt;border-bottom:1px solid #b7c8cd;padding-bottom:3pt}
+h2{margin:8pt 0 4pt;font-size:12pt;border-bottom:1px solid #b7c8cd;padding-bottom:3pt}
 p{margin:0 0 5pt}
-i{font:bold 9.5pt Arial;color:white;display:inline-block;text-align:center;width:14pt;line-height:14pt;background:#234c80;border-radius:3pt;margin-right:4pt}
+i{font:bold 9.75pt Arial;color:white;display:inline-block;text-align:center;width:20pt;line-height:14pt;background:#234c80;border-radius:3pt;margin-right:4pt}
 .g{background:#11695d}.r{background:#974311}
 footer{margin-top:8pt;border-width:1.5pt}
 strong{color:#105e55}
 </style>
-<header><span>LINTON LABS &nbsp; / &nbsp; ENGINEERING REVIEW</span><span>LEGACY BILLING PILOT</span></header>
+<header><span>LINTON LABS &nbsp; / &nbsp; ENGINEERING REVIEW</span><span>7 DECISIONS · 3 GUARDRAILS · 2 RECOVERIES</span></header>
 <h1>Codex Enterprise Rollout Design</h1>
-<aside><strong>Start with tests.</strong> Allow analysis and synthetic tests only until Priya reproduces an invoice error and Finance signs off on expected totals. Require a failing test before the fix and a passing replay afterward.</aside>
+<aside><i>D1</i><strong>Start with legacy billing.</strong> Limit work to analysis and synthetic tests until Priya reproduces an invoice error and Finance approves expected totals. The regression test must fail before the fix and pass after it.</aside>
 <main>
 <section>
-<div style="margin-top:11pt"><i>D</i>Decision &nbsp; <i class="g">G</i>Guardrail &nbsp; <i class="r">R</i>Recovery</div>
-<h2><i>D</i> Where teams work</h2>
-<p>Billing uses the app for parallel tasks and the IDE extension for paired edits. SRE uses the CLI for scripted checks. Give each local writer a separate branch and worktree. Readers may share a checkout.</p>
-<p>Run unattended CI repairs only in the approved billing cloud environment on a task branch. Stop any task requiring live data, production credentials or deployment access.</p>
-<p><b>Windows.</b> Use validated MXC or have IT provision elevated mode with admin consent, sandbox users, firewall and local policy. If blocked, use approved cloud or pause. Exclude unelevated mode given weaker isolation. Use managed WSL2 for Linux tooling.</p>
-<h2><i>D</i> Model selection</h2>
-<p>Use <b>gpt-6.2-sol</b> at medium effort. Raise to high for tax, rounding or unclear root causes. For API jobs, Jonas checks /v1/models with the CI key, tests Sol on a fixture and pins it. Stop if unavailable.</p>
-<p>Keep Spark disabled. If restored, limit fast edits to lint fixes in one nonbilling file. Rerun lint and affected tests, then require human diff review.</p>
-<h2><i class="r">R</i> Continuity and recovery</h2>
-<p>Every 45 minutes and before handoff or /compact, save scoped edits on the task branch. Log the goal, SHA, decisions, failures, last green SHA, test results and next step in the ticket. Push before switching surfaces. Compact at milestones or when context runs low.</p>
-<p><b>Drift or restart.</b> Reload AGENTS.md and the ticket after compaction or restart. Check out the saved branch on handoff. Compare status and diff with the checkpoint. Pause on unrelated edits and confirm scope with the owner.</p>
-<p><b>Failed run.</b> Preserve the failed tree. Retry in a fresh worktree or rebuilt VM from the last green SHA. After two failures, send Priya the repro.</p>
+<h2><i>D2</i> Where teams work</h2>
+<p>Billing uses the app for parallel work and the IDE extension for paired edits. SRE scripts checks via CLI. Use a branch and worktree per local write task. Both are optional for readers.</p>
+<p>Unattended CI repairs require billing cloud and a task branch. Ban live data, production credentials and deployments.</p>
+<p><b>Windows.</b> Use validated MXC or IT-approved elevated mode with sandbox users, firewall and local policy. If blocked, use approved cloud or pause. Exclude unelevated mode due to weaker network isolation and no denied read paths. Use WSL2 for Linux tooling.</p>
+<h2><i>D3</i> Model and effort</h2>
+<p>Default to <b>gpt-6.2-sol</b> at medium effort. Use <b>gpt-6.3-astra</b> at high effort for tax, rounding and root-cause analysis. For API jobs, Jonas checks /v1/models with the CI key and runs a synthetic fixture before pinning the model. Stop if unavailable or the test fails.</p>
+<p>Keep Spark off. If restored, use it only for fast lint fixes in one nonbilling file. Rerun lint and affected tests, then require human diff review.</p>
+<h2><i>D4</i> Checkpoints and recovery</h2>
+<p>Every 45 minutes and before handoff or /compact, commit scoped edits. Log the goal, decisions, current and last green SHAs, test results and next step in the ticket. Push before handoff. Compact at milestones or when context runs low.</p>
+<p><i class="r">R1</i><b>Drift or restart.</b> After restart or compaction, reload AGENTS.md and the ticket on the saved branch. Diff against the checkpoint. Pause on drift and reconfirm scope.</p>
+<p><i class="r">R2</i><b>Failed run.</b> Preserve the failed tree. Retry from the last green SHA in a fresh worktree or rebuilt VM. After two failures send Priya the repro.</p>
+<h2><i>D5</i> Review and delegation</h2>
+<p>Start with GitHub <b>@codex review</b>. Priya enables automatic review once owners rate 15 of 20 reviews useful. Protect main and require CODEOWNERS approval. Only humans merge.</p>
+<p>Use internal Slack for sanitized summaries and Linear for synthetic test tickets. Verify the shared billing environment. No incidents, customer data or calculation edits.</p>
 </section>
 <section>
-<h2><i class="g">G</i> Repository controls</h2>
-<p>Jonas sets sandbox_mode = "workspace-write" and approval_policy = "on-request" in ~/.codex/config.toml. Enforce both via managed requirements.toml. Keep trusted repo overrides in .codex/config.toml.</p>
-<p>In .codex/rules/billing.rules allow git status, prompt on git push and forbid force pushes. Keep tests sandboxed. Protect main against direct pushes and require CODEOWNERS approval.</p>
-<p>Before launch Priya adds <b>make invoices</b> (tax, rounding and duplicate runs) and <b>make check</b> (lint and full suite). Root AGENTS.md requires integer cents, scoped diffs, both checks green and a risk note. Publish secure review and CI repair skills in .agents/skills/.</p>
-<h2><i class="g">G</i> Cloud isolation</h2>
-<p>Jonas limits Git to billing. Setup installs locked packages and caches by runtime and lockfile. Start each run with a fresh synthetic database. Keep agent internet off. Allow only the registry host during setup with a read-only network secret. Use env vars for public settings only.</p>
-<h2><i>D</i> Review and delegation</h2>
-<p>Use GitHub <b>@codex review</b> on demand. Priya enables automatic reviews only if owners rate at least 15 of 20 reviews useful. Humans merge.</p>
-<p>Use internal Slack for sanitized summaries and Linear for synthetic test tickets. Confirm the shared billing environment first. No incidents, customer details or calculation edits via either.</p>
-<h2><i>D</i> Access and support</h2>
-<p>Billing gets local access. Only its CI maintainers get cloud. Jonas checks group grants, connector scope and environment mapping, then approval rules and sandbox policy. On Windows verify active mode, elevated setup and SSO or API entitlements.</p>
-<p>Mara tracks weekly adoption in Analytics. Jonas samples Compliance traces against PRs weekly and investigates exceptions by task ID.</p>
+<h2><i class="g">G1</i> Managed permissions</h2>
+<p>Jonas sets workspace-write and on-request defaults in <b>managed_config.toml</b>. Use a workspace-write billing profile that denies reads of <b>**/*.env*</b> and everything under <b>secrets/</b>.</p>
+<p>In <b>requirements.toml</b>, restrict allowed_approval_policies to on-request and allowed_permission_profiles to the billing profile. Exclude danger-full-access. Check ~/.codex/config.toml and trusted .codex/config.toml for conflicting settings.</p>
+<h2><i class="g">G2</i> Commands and verification</h2>
+<p>In requirements.toml, set org-wide <b>[rules] prefix_rules</b> with decision = "forbidden" for <b>git push --force</b>, <b>rm -rf</b>, <b>terraform apply</b>, <b>kubectl</b> and production DB clients.</p>
+<p>In .codex/rules/billing.rules allow git status. Prompt for git push, package installs, gh pr create and migrations. Test with <b>codex execpolicy check</b>.</p>
+<p>Before launch Priya adds <b>make invoices</b> (tax, rounding, duplicate runs) and <b>make check</b> (lint and full suite). Root AGENTS.md requires integer cents, scoped diffs, both checks green and a risk note. Publish secure-pr-review, ci-fix-loop and release-notes in .agents/skills/.</p>
+<h2><i class="g">G3</i> Cloud isolation</h2>
+<p>Jonas limits Git to billing. Setup installs locked packages and caches by runtime and lockfile. Start each run with a fresh synthetic database. Keep agent internet off. Allow only the registry host during setup with a read-only network secret. Use environment variables for public settings only.</p>
+<h2><i>D6</i> Access, monitoring and support</h2>
+<p><b>Admins</b> Mara and Jonas assign codex-billing-pilot local and cloud access, codex-ci-maintainers cloud access and codex-phase2 local access first.</p>
+<p><b>Analytics Viewer</b> Leo tracks weekly adoption and value through active users and merged PRs. Restrict Compliance API logs (codex_log and agent traces) to authorized investigators for weekly audits and incident investigations by task ID.</p>
+<p><b>Support.</b> Jonas checks RBAC, connector scope and environment mapping, then approval rules and sandbox policy. On Windows verify active mode, elevated setup and SSO or API entitlements.</p>
 </section>
 </main>
-<footer><strong>Expansion decision &nbsp; / &nbsp; Mara + Leo</strong> &nbsp; Require one full billing cycle, 10 deployed pilot PRs, no new invoice errors in Finance reconciliation and median review time at or below the prior cycle. Otherwise hold. On error, freeze writes. Priya leads a reviewed revert and replays the case.</footer>
+<footer><i>D7</i><strong>Expansion decision &nbsp; / &nbsp; Mara + Leo</strong> &nbsp; Require one full billing cycle, 10 deployed pilot PRs, no new invoice errors in Finance reconciliation and median review time at or below the prior cycle. Otherwise hold. On error, freeze writes. Priya leads a reviewed revert and replays the case.</footer>
 </html>
