@@ -5,13 +5,13 @@
 <style>
 @page {size:A4;margin:0}
 *{box-sizing:border-box}
-body{margin:auto;width:210mm;padding:7mm 9mm 3mm;color:#172e42;font:9.75pt/1.17 Arial,sans-serif;print-color-adjust:exact}
+body{margin:auto;width:210mm;padding:6mm 8mm 2mm;color:#172e42;font:9.75pt/1.14 Arial,sans-serif;print-color-adjust:exact}
 footer{border-top:3pt solid #12685f;padding-top:7pt}
 h1{font-size:25pt;letter-spacing:-.8pt;margin:7pt 0}
 aside{background:#e4f3ef;padding:7pt 10pt;font-size:10.5pt}
-main{display:grid;grid-template-columns:56fr 44fr;gap:16pt}
+main{display:grid;grid-template-columns:51fr 49fr;gap:16pt}
 h2{margin:8pt 0 4pt;font-size:12pt;border-bottom:1px solid #b7c8cd;padding-bottom:3pt}
-p{margin:0 0 5pt}
+p{margin:0 0 4pt}
 i{font:bold 9.75pt Arial;color:white;display:inline-block;text-align:center;width:20pt;line-height:14pt;background:#234c80;border-radius:3pt;margin-right:4pt}
 .g{background:#11695d}.r{background:#974311}
 footer{margin-top:8pt;border-width:1.5pt}
@@ -22,35 +22,38 @@ strong{color:#105e55}
 <main>
 <section>
 <h2><i>D2</i> Where teams work</h2>
-<p>Billing uses the app for parallel work and the IDE extension for paired edits. SRE scripts checks via CLI. Use a branch and worktree per local write task. Both are optional for readers.</p>
+<p>Billing uses the app for parallel work and the IDE extension for pairing. SRE scripts checks via CLI. Local writes require a task branch and worktree. Reads need neither.</p>
 <p>Unattended CI repairs require billing cloud and a task branch. Ban live data, production credentials and deployments.</p>
 <p><b>Windows.</b> Use validated MXC or IT-approved elevated mode with sandbox users, firewall and local policy. If blocked, use approved cloud or pause. Exclude unelevated mode due to weaker network isolation and no denied read paths. Use WSL2 for Linux tooling.</p>
 <h2><i>D3</i> Model and effort</h2>
-<p>Default to <b>gpt-6.2-sol</b> at medium effort. Use <b>gpt-6.3-astra</b> at high effort for tax, rounding and root-cause analysis. For API jobs, Jonas checks /v1/models with the CI key and runs a synthetic fixture before pinning the model. Stop if unavailable or the test fails.</p>
-<p>Keep Spark off. If restored, use it only for fast lint fixes in one nonbilling file. Rerun lint and affected tests, then require human diff review.</p>
+<p>Default to <b>gpt-6.2-sol</b> (medium). Use <b>gpt-6.3-astra</b> (high) for tax, rounding and root-cause analysis. For API jobs, Jonas checks /v1/models with the CI key and runs a synthetic fixture before pinning the model. Stop if unavailable or the test fails.</p>
+<p>Spark stays off. If restored, limit fast lint fixes to one nonbilling file. Require lint, affected tests and human diff review.</p>
 <h2><i>D4</i> Checkpoints and recovery</h2>
-<p>Use /compact at milestones. Commit scoped edits every 45 minutes and before compaction. Record the goal, decisions, current and last green SHAs, test results and next step in the ticket. Recheck decisions after compaction.</p>
+<p>Commit scoped edits every 45 minutes and before compaction. Log the goal, decisions, current and last green SHAs, results and next step in the ticket. Use /compact at milestones, then recheck decisions.</p>
 <p><i class="r">R1</i><b>Failed attempt.</b> Preserve the failed tree and record why it failed in the ticket. Retry from the last green SHA in a fresh worktree or rebuilt VM. After two failures, hand Priya the repro.</p>
 <p><i class="r">R2</i><b>Drift.</b> At each checkpoint, stop for out-of-scope edits, reuse of a rejected approach or an AGENTS.md violation. Run git status and git diff against the previous checkpoint. Revert out-of-scope edits or move them to a separate task. Restate scope before continuing.</p>
 <p><i class="r">R3</i><b>Switching surfaces (app, IDE, CLI, cloud).</b> Commit and push the task branch, update the ticket and confirm git status is clean. Cloud sees only pushed commits. Untracked files stay behind. On the target, check out the branch, reload AGENTS.md and run <b>make check</b> before continuing. Sandbox settings, secrets and dependencies may differ.</p>
 <p><i class="r">R4</i><b>Restarting a thread.</b> If context runs low or compaction loses decisions, start a new thread with the ticket, branch and last green SHA. Keep the old thread as the record.</p>
 <h2><i>D5</i> Review and delegation</h2>
 <p>Start with GitHub <b>@codex review</b>. Priya enables automatic review once owners rate 15 of 20 reviews useful. Protect main and require CODEOWNERS approval. Only humans merge.</p>
-<p>Use internal Slack for sanitized summaries and Linear for synthetic test tickets. Verify the shared billing environment. No incidents, customer data or calculation edits.</p>
+<p>Use internal Slack for sanitized summaries and Linear for synthetic tests. Verify the shared environment. Exclude incidents, customer data and calculation edits.</p>
 </section>
 <section>
 <h2><i class="g">G1</i> Managed permissions</h2>
-<p>Jonas sets workspace-write and on-request defaults in <b>managed_config.toml</b>. Use a workspace-write billing profile that denies reads of <b>**/*.env*</b> and everything under <b>secrets/</b>.</p>
-<p>In <b>requirements.toml</b>, restrict allowed_approval_policies to on-request and allowed_permission_profiles to the billing profile. Exclude danger-full-access. Check ~/.codex/config.toml and trusted .codex/config.toml for conflicting settings.</p>
+<p>Jonas deploys <b>managed_config.toml</b> and <b>requirements.toml</b> via MDM to /etc/codex/ or %ProgramData%\OpenAI\Codex\. Set managed defaults to workspace-write and on-request. Keep local sandbox networking off.</p>
+<p>In requirements.toml limit allowed_approval_policies to on-request. Pilot devices allow only <b>:read-only</b> and <b>billing</b> in allowed_permission_profiles. Phase 2 starts with :read-only alone. Billing denies reads of **/*.env* and secrets/**. Exclude danger-full-access.</p>
+<p>Check ~/.codex/config.toml and trusted .codex/config.toml for conflicts.</p>
 <h2><i class="g">G2</i> Commands and verification</h2>
-<p>In requirements.toml, set org-wide <b>[rules] prefix_rules</b> with decision = "forbidden" for <b>git push --force</b>, <b>rm -rf</b>, <b>terraform apply</b>, <b>kubectl</b> and production DB clients.</p>
+<p><b>Primary controls</b> are the sandbox and protected main (D5). No agent gets production credentials or a network route to production databases.</p>
+<p>Prefix rules are secondary. In requirements.toml set org-wide [rules] prefix_rules with decision = "forbidden" for git push --force, git push -f, git push --force-with-lease, git push origin main --force, rm -rf, rm -fr, terraform apply and kubectl.</p>
 <p>In .codex/rules/billing.rules allow git status. Prompt for git push, package installs, gh pr create and migrations. Test with <b>codex execpolicy check</b>.</p>
-<p>Before launch Priya adds <b>make invoices</b> (tax, rounding, duplicate runs) and <b>make check</b> (lint and full suite). Root AGENTS.md requires integer cents, scoped diffs, both checks green and a risk note. Publish secure-pr-review, ci-fix-loop and release-notes in .agents/skills/.</p>
+<p>Priya adds <b>make invoices</b> (tax, rounding, duplicate runs) and <b>make check</b> (lint and full suite) before launch. Root AGENTS.md requires integer cents, scoped diffs, green checks and a risk note. Publish secure-pr-review, ci-fix-loop and release-notes in .agents/skills/.</p>
 <h2><i class="g">G3</i> Cloud isolation</h2>
-<p>Jonas limits Git to billing. Setup installs locked packages and caches by runtime and lockfile. Start each run with a fresh synthetic database. Keep agent internet off. Allow only the registry host during setup with a read-only network secret. Use environment variables for public settings only.</p>
+<p>Restrict Git to the billing repo. In restricted mode allow only the internal registry domain for setup and agents. Scope a read-only network secret to that host. Jonas approves extra domains by ticket with reason and expiry, then removes them at expiry.</p>
+<p>The install script installs locked packages and caches by runtime and lockfile. Reset the synthetic database each run. Use env vars only for public settings.</p>
 <h2><i>D6</i> Access, monitoring and support</h2>
 <p><b>Admins</b> Mara and Jonas assign codex-billing-pilot local and cloud access, codex-ci-maintainers cloud access and codex-phase2 local access first.</p>
-<p><b>Analytics Viewer</b> Leo tracks weekly adoption and value through active users and merged PRs. Restrict Compliance API logs (codex_log and agent traces) to authorized investigators for weekly audits and incident investigations by task ID.</p>
+<p><b>Analytics Viewer</b> Leo tracks weekly active users and merged PRs. Only investigators access Compliance API logs (codex_log and agent traces) for weekly audits and incident reviews by task ID.</p>
 <p><b>Support.</b> Jonas checks RBAC, connector scope and environment mapping, then approval rules and sandbox policy. On Windows verify active mode, elevated setup and SSO or API entitlements.</p>
 </section>
 </main>
