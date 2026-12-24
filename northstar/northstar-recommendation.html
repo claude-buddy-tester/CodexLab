@@ -5,11 +5,11 @@
 <style>
 @page { size: A4; margin: 0 }
 * {box-sizing:border-box}
-body {margin:0 auto; width:210mm; padding:15mm 17mm; font:11pt/1.32 "Liberation Sans",sans-serif; color:#203448}
+body {margin:0 auto; width:210mm; padding:15mm 17mm; font:11pt/1.27 "Liberation Sans",sans-serif; color:#203448}
 header {border-top:4pt solid #087568; padding-top:12pt; margin-bottom:17pt}
 small {font-size:10pt; font-weight:bold; color:#066d62; letter-spacing:1.4pt; text-transform:uppercase}
 h1 {margin:5pt 0 0; font: bold 27pt "Liberation Serif",serif; color:#122c42}
-section {position:relative; padding-left:30pt; margin-top:12pt; border-top:0.6pt solid #bbcaca; padding-top:9pt}
+section {position:relative; padding-left:30pt; margin-top:9pt; border-top:0.6pt solid #bbcaca; padding-top:7pt}
 section:first-child {border:0; margin:0; padding-top:0}
 span {position:absolute;left:0;color:#087568;font-size:11pt;line-height:16pt}
 h2 {margin:0 0 4pt; font-size:13pt;line-height:16pt;color:#122c42}
@@ -18,20 +18,20 @@ strong {color:#00685e}
 </style>
 <header><small>Northstar Financial</small><h1>Customer Security Recommendation</h1></header>
 <main>
-<section><h2><span>01</span>Release decision in three days</h2>
-<p><strong>Hold the change pending review.</strong> The engineering director must decide whether to ship the portal update in three days. With 62 findings open, many of low confidence, the AppSec lead can review just one report this week. The director needs to know what prevents an unauthorized account update.</p></section>
-<section><h2><span>02</span>First step</h2>
-<p>Ask the service engineer to trace the account update as far as the approved files allow. Identify where the service checks the caller’s permission for that specific account. A review across repositories exceeds Northstar’s approval and would compete for the only review slot.</p></section>
+<section><h2><span>01</span>Customer situation</h2>
+<p>Northstar’s engineering director decides whether to release the portal update in three days. The AppSec lead owns the finding’s disposition. Validation is stalled. AppSec has 62 open findings, many of low confidence, and one review slot this week. Developers still need evidence of whether the changed path enforces account permissions. <strong>We recommend deferring release while this concern remains unresolved.</strong></p></section>
+<section><h2><span>02</span>Recommended first step</h2>
+<p>Use the existing read-only review note to focus that slot on one question. What prevents a user from updating an account without permission? Codex Security can support this review. Reviewing every repository would exceed the approved scope and divert attention from the release. Automatic fixes are unauthorized, and no review guarantees a safe release.</p></section>
 <section><h2><span>03</span>Scope and reviewers</h2>
-<p>Limit inspection to the authorization pull request in <b>customer-account-service</b> and its directly related authorization files and tests. The engineer explains the code to the AppSec lead, who assesses the evidence.</p>
-<p>For a full service review, first define the revision, files, exclusions and methods. Obtain separate written approval from Northstar, verify tool access and read-only permissions across the repository, and name a service owner and AppSec reviewer with time to complete the work.</p></section>
-<section><h2><span>04</span>Evidence and uncertainty</h2>
-<p><strong>Observed.</strong> The changed path no longer calls the role-checking helper used in the previous version. Tests show a signed-in user can update an account. No supplied test covers updating another customer’s account.</p>
-<p><strong>Unverified concern.</strong> Someone without permission might be able to change another customer’s account. Another control could enforce the rule. No one validated runtime behavior or attempted exploit reproduction. The evidence establishes neither a successful unauthorized update nor a confirmed vulnerability.</p></section>
-<section><h2><span>05</span>Success measures and limits</h2>
-<p>Give developers one record citing the changed lines, expected permission rule, relevant tests and any missing evidence. AppSec should explain why it considers the concern supported, dismissed or unresolved.</p>
-<p>Keep the review read-only. Exclude other repositories, third-party systems, production testing and exploit reproduction. Do not automate fixes, merges or release decisions.</p></section>
+<p>The engineering owner and AppSec lead should check the note against only the authorization pull request in <b>customer-account-service</b> and directly related authorization files and tests.</p>
+<p>For a whole-repository assessment, define the revision, boundaries and methods. Obtain separate written authorization from Northstar, confirm product access and read-only repository permissions, and name engineering and AppSec owners with review capacity.</p></section>
+<section><h2><span>04</span>Evidence position</h2>
+<p><strong>Observed.</strong> The changed account-update path no longer calls the role-checking helper used in the previous version. Tests show an authenticated user can update an account. No supplied test covers updating another customer’s account.</p>
+<p><strong>Inference.</strong> Unauthorized cross-account updates may be possible. Another control could enforce permissions. No runtime validation or exploit reproduction occurred. This is a <strong>candidate finding</strong> requiring AppSec and engineering review, neither validated nor classified as a false positive.</p></section>
+<section><h2><span>05</span>Success measures and guardrails</h2>
+<p>AppSec should record its disposition (supported, dismissed or needs more evidence) and reasons in Northstar’s system of record. Give developers the changed lines, expected rule, relevant tests and any evidence still needed.</p>
+<p>Keep inspection read-only. Exclude other repositories, third-party systems, production testing and exploit reproduction. Northstar must keep remediation, merges and release decisions under human control. Automating any of these actions is outside scope.</p></section>
 <section><h2><span>06</span>Next action and owner</h2>
-<p>Tomorrow, the AppSec lead should deliver the record to the director. If the evidence shows enforcement, the director can consider release. If a gap appears or doubt remains, keep the change on hold. Further inspection outside scope, code edits and writing or running tests require separate approval. Propose a non-production test for a caller without account permission.</p></section>
+<p>Within two days, before the release decision, the AppSec lead should brief the director. If the evidence shows effective enforcement, the director can consider release. If a gap exists or enforcement remains unclear, we recommend delaying release. Engineering should obtain Northstar’s separate approval before writing or running a non-production test that checks whether the service denies an unauthorized cross-account update.</p></section>
 </main>
 </html>
